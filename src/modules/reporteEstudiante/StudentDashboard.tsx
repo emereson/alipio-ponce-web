@@ -70,7 +70,7 @@ export default function StudentDashboard() {
       color: "text-red-500",
     },
     {
-      label: "Calendario",
+      label: "Para Padres",
       path: "calendario",
       icon: <CalendarIcon size={28} />,
       color: "text-purple-500",

@@ -164,7 +164,7 @@ const StudentReportLayout = () => {
       color: "text-red-500",
     },
     {
-      label: "Calendario",
+      label: "Para Padres",
       path: "/reporte-estudiante/calendario",
       icon: <CalendarIcon size={28} />,
       color: "text-purple-500",
@@ -270,7 +270,6 @@ const StudentReportLayout = () => {
         classroomId={classroomId}
         prevSlide={prevSlide}
         nextSlide={nextSlide}
-        
       />
 
       {isSidebarOpen && (

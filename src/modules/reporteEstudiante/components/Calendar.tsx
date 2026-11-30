@@ -6,7 +6,6 @@ import { API, SERVERIMG } from "../../../utils/api";
 import config from "../../../auth/auth.config";
 import { useNavigate } from "react-router-dom";
 
-// Interfaces para el tipado de TypeScript
 interface CalendarEvent {
   id: number;
   name: string;
@@ -16,7 +15,7 @@ interface CalendarEvent {
 const Calendar = () => {
   const [calendars, setCalendars] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const navigate = useNavigate(); // 🟢 Hook para navegar
+  const navigate = useNavigate();
 
   useEffect(() => {
     setLoading(true);
@@ -46,7 +45,7 @@ const Calendar = () => {
         <div className="flex items-center gap-2 text-slate-900">
           <CalendarIcon size={20} className="text-red-600" />
           <h3 className="font-black text-sm md:text-base uppercase tracking-tight">
-            Calendario <span className="text-red-600">Académico</span>
+            Para <span className="text-red-600">Padres</span>
           </h3>
         </div>
       </div>
@@ -62,48 +61,70 @@ const Calendar = () => {
       ) : (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {calendars.length > 0 ? (
-            calendars.map((calendar) => (
-              <article
-                key={calendar.id}
-                className="group bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-slate-100 transition-all hover:shadow-2xl hover:-translate-y-1"
-              >
-                {/* Título del Calendario */}
-                <div className="bg-slate-900 p-6 flex items-center justify-between">
-                  <h3 className="text-white font-black uppercase text-sm tracking-wider italic">
-                    {calendar.name}
-                  </h3>
-                  <a
-                    href={`${SERVERIMG}/${calendar.calendarImg}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2 bg-white/10 hover:bg-yellow-500 rounded-xl text-white hover:text-slate-900 transition-all"
-                    title="Descargar o ver imagen"
-                  >
-                    <Download size={18} />
-                  </a>
-                </div>
+            calendars.map((calendar) => {
+              const fileUrl = calendar.calendarImg?.startsWith("http")
+                ? calendar.calendarImg
+                : `${SERVERIMG}/${calendar.calendarImg}`;
 
-                {/* Imagen con efecto de Zoom */}
-                <div className="relative overflow-hidden aspect-4/3 md:aspect-video bg-slate-50">
-                  <img
-                    src={`${SERVERIMG}/${calendar.calendarImg}`}
-                    alt={calendar.name}
-                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 pointer-events-none border-12 border-white/10 ring-1 ring-black/5"></div>
-                </div>
+              const isPdf = /\.pdf($|\?)/i.test(decodeURIComponent(fileUrl));
 
-                {/* Pie de Foto Informativo */}
-                <div className="p-6 bg-white border-t border-slate-50">
-                  <div className="flex items-center gap-2 text-slate-400">
-                    <div className="h-2 w-2 bg-red-600 rounded-full"></div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest">
-                      Publicación Oficial - I.E. Alipio Ponce
-                    </span>
+              return (
+                <article
+                  key={calendar.id}
+                  className="group bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-slate-100 transition-all hover:shadow-2xl hover:-translate-y-1"
+                >
+                  {/* Título del Calendario */}
+                  <div className="bg-slate-900 p-6 flex items-center justify-between">
+                    <h3 className="text-white font-black uppercase text-sm tracking-wider italic">
+                      {calendar.name}
+                    </h3>
+                    <a
+                      href={fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2 bg-white/10 hover:bg-yellow-500 rounded-xl text-white hover:text-slate-900 transition-all"
+                      title={
+                        isPdf
+                          ? "Abrir o descargar PDF"
+                          : "Descargar o ver imagen"
+                      }
+                    >
+                      <Download size={18} />
+                    </a>
                   </div>
-                </div>
-              </article>
-            ))
+
+                  {/* Vista previa (PDF o Imagen) */}
+                  {isPdf ? (
+                    <div className="w-full h-96 bg-slate-50">
+                      <iframe
+                        src={fileUrl}
+                        title={calendar.name}
+                        className="w-full h-full border-0"
+                      />
+                    </div>
+                  ) : (
+                    <div className="relative overflow-hidden aspect-4/3 md:aspect-video bg-slate-50">
+                      <img
+                        src={fileUrl}
+                        alt={calendar.name}
+                        className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 pointer-events-none border-12 border-white/10 ring-1 ring-black/5"></div>
+                    </div>
+                  )}
+
+                  {/* Pie de Foto Informativo */}
+                  <div className="p-6 bg-white border-t border-slate-50">
+                    <div className="flex items-center gap-2 text-slate-400">
+                      <div className="h-2 w-2 bg-red-600 rounded-full"></div>
+                      <span className="text-[10px] font-bold uppercase tracking-widest">
+                        Publicación Oficial - I.E. Alipio Ponce
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
           ) : (
             <div className="col-span-full py-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-200">
               <p className="text-slate-400 font-medium italic">
