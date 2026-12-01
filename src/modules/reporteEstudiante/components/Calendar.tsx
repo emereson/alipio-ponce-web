@@ -135,7 +135,6 @@ const Calendar = () => {
         </section>
       )}
 
-      {/* NOTA AL PIE */}
       <footer className="mt-12 text-center border-t border-slate-100 pt-6">
         <p className="text-slate-500 text-[11px] font-black uppercase tracking-[0.3em]">
           Satipo, Junín - Perú | "Disciplina y Valores"
