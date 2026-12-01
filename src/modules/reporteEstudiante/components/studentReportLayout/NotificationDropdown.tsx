@@ -30,7 +30,7 @@ export interface NotificacionType {
 
 interface NotificationProps {
   estudianteId?: number | string;
-  setDataClassroomId: (e: string) => void; 
+  setDataClassroomId: (e: string) => void;
 }
 
 const urlBase64ToUint8Array = (base64String: string) => {
@@ -46,7 +46,10 @@ const urlBase64ToUint8Array = (base64String: string) => {
   return outputArray;
 };
 
-const NotificationDropdown = ({ estudianteId, setDataClassroomId }: NotificationProps) => {
+const NotificationDropdown = ({
+  estudianteId,
+  setDataClassroomId,
+}: NotificationProps) => {
   const [notificaciones, setNotificaciones] = useState<NotificacionType[]>([]);
   const navigate = useNavigate();
 
@@ -114,6 +117,56 @@ const NotificationDropdown = ({ estudianteId, setDataClassroomId }: Notification
     getNotificaciones();
   }, []);
 
+  const handleNotificationClick = async (notif: NotificacionType) => {
+    if (!notif.vista) {
+      setNotificaciones((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, vista: true } : n)),
+      );
+
+      axios
+        .patch(`${API}/notificaciones/${notif.id}/visto`, {}, config)
+        .catch((err) => {
+          setNotificaciones((prev) =>
+            prev.map((n) => (n.id === notif.id ? { ...n, vista: false } : n)),
+          );
+          handleAxiosError(err);
+        });
+    }
+
+    if (notif.ruta_notificacion) {
+      try {
+        const queryString = notif.ruta_notificacion.split("?")[1];
+        if (queryString) {
+          const params = new URLSearchParams(queryString);
+          const classroomId = params.get("classroom_student_id");
+
+          if (classroomId) {
+            setDataClassroomId(classroomId);
+          }
+        }
+      } catch (error) {
+        console.error("Error extrayendo classroom_student_id:", error);
+      }
+
+      navigate(`/reporte-estudiante/${notif.ruta_notificacion}`);
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    if (unreadCount === 0) return;
+
+    const estadoAnterior = notificaciones;
+    setNotificaciones((prev) => prev.map((n) => ({ ...n, vista: true })));
+
+    try {
+      await axios.patch(`${API}/notificaciones/marcar-todas`, {}, config);
+      toast.success("Todas las notificaciones marcadas como leídas");
+    } catch (err) {
+      setNotificaciones(estadoAnterior);
+      handleAxiosError(err);
+    }
+  };
+
   useEffect(() => {
     if (!estudianteId) return;
 
@@ -141,9 +194,7 @@ const NotificationDropdown = ({ estudianteId, setDataClassroomId }: Notification
 
         notifNativa.onclick = () => {
           window.focus();
-          if (nuevaNotificacion.ruta_notificacion) {
-            navigate(`/reporte-estudiante/${nuevaNotificacion.ruta_notificacion}`);
-          }
+          handleNotificationClick(nuevaNotificacion);
         };
       }
     });
@@ -155,38 +206,6 @@ const NotificationDropdown = ({ estudianteId, setDataClassroomId }: Notification
   }, [estudianteId, navigate]);
 
   const unreadCount = notificaciones.filter((n) => !n.vista).length;
-
-  const handleNotificationClick = (notif: NotificacionType) => {
-    setNotificaciones((prev) =>
-      prev.map((n) => (n.id === notif.id ? { ...n, vista: true } : n)),
-    );
-
-    if (notif.ruta_notificacion) {
-      // 1. Extraer los parámetros de la URL
-      try {
-        const queryString = notif.ruta_notificacion.split("?")[1];
-        if (queryString) {
-          const params = new URLSearchParams(queryString);
-          const classroomId = params.get("classroom_student_id");
-          
-          // 2. Si existe el ID, actualizar el estado
-          if (classroomId) {
-            setDataClassroomId(classroomId);
-          }
-        }
-      } catch (error) {
-        console.error("Error extrayendo classroom_student_id:", error);
-      }
-
-      // 3. Navegar a la ruta
-      navigate(`/reporte-estudiante/${notif.ruta_notificacion}`);
-    }
-  };
-
-  const handleMarkAllAsRead = () => {
-    setNotificaciones((prev) => prev.map((n) => ({ ...n, vista: true })));
-    toast.success("Todas las notificaciones marcadas como leídas");
-  };
 
   const getNotificationStyle = (tipo: string) => {
     switch (tipo) {
@@ -269,6 +288,7 @@ const NotificationDropdown = ({ estudianteId, setDataClassroomId }: Notification
               </h3>
               {unreadCount > 0 && (
                 <button
+                  type="button"
                   onClick={handleMarkAllAsRead}
                   className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
                 >
@@ -300,7 +320,7 @@ const NotificationDropdown = ({ estudianteId, setDataClassroomId }: Notification
                 <DropdownItem
                   key={`notif-${n.id}`}
                   textValue={n.titulo_notificacion}
-                  onClick={() => handleNotificationClick(n)}
+                  onPress={() => handleNotificationClick(n)}
                   className={`p-3 rounded-none transition-colors ${
                     !n.vista
                       ? "bg-blue-50/60 hover:bg-blue-50"

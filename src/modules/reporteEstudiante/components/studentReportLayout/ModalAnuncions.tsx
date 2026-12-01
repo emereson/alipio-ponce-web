@@ -28,7 +28,6 @@ const ModalAnuncions = ({
   nextSlide,
   notifications,
 }: ModalAnuncionsProps) => {
-  // --- Lógica de deslizamiento (Swipe & Drag) ---
   const [startX, setStartX] = useState<number | null>(null);
   const minSwipeDistance = 50;
 
